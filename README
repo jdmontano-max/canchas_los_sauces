@@ -1,0 +1,20 @@
+# Canchas Los Sauces — API REST
+
+API REST desarrollada con **NestJS**, **Prisma ORM** y **PostgreSQL** para la gestión de canchas y reservas.
+
+---
+
+## Ejecución y pruebas
+
+Para ejecutar y probar el proyecto (con **Node.js** v18+, **PostgreSQL** v14+ y **Postman** instalados), clona el repositorio con `git clone https://github.com/jdmontano-max/canchas_los_sauces.git`, ingresa al directorio e instala las dependencias con `npm install`, crea en la raíz el archivo `.env` con `DATABASE_URL="postgresql://postgres:alcivar2005@localhost:5432/canchas_los_sauces?schema=public"`, aplica las migraciones con `npx prisma migrate dev` y levanta el servidor en modo desarrollo con `npm run start:dev` en `http://localhost:3000`; luego, para ejecutar las pruebas, abre **Postman**, importa el archivo `.json` de tu colección exportada (*Collection v2.1*) y envía las peticiones en orden del **1 al 4** reemplazando `{id}` por el identificador de la reserva creada en el paso 2.
+
+---
+
+## Tabla de diseño de pruebas
+
+| # | Petición / Caso de prueba | Método | Endpoint | Body (JSON) | Código esperado | Resultado esperado |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| 1 | POST a las reservas de la cancha 1: 2026-11-28, inicio 19, 1 hora | `POST` | `/canchas/1/reservas` | `{"cliente": "Juan Perez", "fecha": "2026-11-28", "horaInicio": "19:00", "horas": 1}` | **409** | Mensaje de horario ocupado |
+| 2 | POST a las reservas de la cancha 1: 2026-11-28, inicio 20, 1 hora | `POST` | `/canchas/1/reservas` | `{"cliente": "Juan Perez", "fecha": "2026-11-28", "horaInicio": "20:00", "horas": 1}` | **201** | La reserva creada y la cabecera `Location` |
+| 3 | Cancelar la reserva creada | `DELETE` | `/canchas/1/reservas/{id}` | *Sin cuerpo (`none`)* | **204** | Sin cuerpo |
+| 4 | Volver a pedir la reserva cancelada | `GET` | `/canchas/1/reservas/{id}` | *Sin cuerpo (`none`)* | **404** | Mensaje de reserva inexistente |
